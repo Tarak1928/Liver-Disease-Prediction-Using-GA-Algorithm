@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.login-wrapper {
+    min-height: calc(100vh - 160px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-card {
+    width: 420px;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+}
+
+.login-card h2 {
+    text-align: center;
+    color: #0d47a1;
+    margin-bottom: 10px;
+}
+
+.login-card p {
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 20px;
+}
+
+.role-info {
+    background: #eef3ff;
+    border-left: 4px solid #0d47a1;
+    padding: 10px;
+    font-size: 13px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #0d47a1;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #08306b;
+}
+
+.links {
+    text-align: center;
+    margin-top: 15px;
+}
+
+.links a {
+    color: #0d47a1;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.links a:hover {
+    text-decoration: underline;
+}
+
+.error {
+    color: #c62828;
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+</style>
+<br><br>
+<div class="login-wrapper">
+    <div class="login-card">
+
+        <h2>Login</h2>
+        <p>User & Administrator Access</p>
+
+        <!-- Optional error message -->
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <div class="role-info">
+            <strong>Admin Login:</strong><br>
+            Username: <b>admin</b> &nbsp; | &nbsp; Password: <b>admin</b>
+        </div>
+
+        <form method="post">
+            <input type="text" name="username" placeholder="Username" required>
+
+            <input type="password" name="password" placeholder="Password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="links">
+            <a href="/register">New User? Create an Account</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 style="text-align:center;">Admin Panel – All Predictions</h2>
+
+<table>
+<tr>
+    <th>User</th>
+    <th>Image</th>
+    <th>Prediction</th>
+    <th>Confidence</th>
+    <th>Date</th>
+</tr>
+{% for d in data %}
+<tr>
+    <td>{{ d[1] }}</td>
+    <td><img src="/{{ d[2] }}" width="80"></td>
+    <td>{{ d[3] }}</td>
+    <td>{{ d[4] }}%</td>
+    <td>{{ d[5] }}</td>
+</tr>
+{% endfor %}
+</table>
+
+{% endblock %}

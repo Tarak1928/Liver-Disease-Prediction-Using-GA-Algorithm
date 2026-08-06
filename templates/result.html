@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* ===== Result Page Styling ===== */
+.result-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.card h2 {
+    color: #0d47a1;
+    margin-bottom: 15px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 15px;
+}
+
+.badge.healthy {
+    background-color: #2e7d32;
+}
+
+.badge.disease {
+    background-color: #c62828;
+}
+
+.progress {
+    background: #e0e0e0;
+    border-radius: 12px;
+    height: 22px;
+    margin-top: 8px;
+}
+
+.progress-bar {
+    height: 100%;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #1976d2, #0d47a1);
+}
+
+img.preview {
+    width: 100%;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+.actions {
+    grid-column: span 2;
+    text-align: center;
+    margin-top: 25px;
+}
+
+.actions a {
+    display: inline-block;
+    margin: 10px;
+    padding: 12px 26px;
+    background: #0d47a1;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.actions a.secondary {
+    background: #546e7a;
+}
+</style>
+
+<div class="result-container">
+
+    <!-- ===== Prediction Summary ===== -->
+    <div class="card">
+        <h2>Diagnosis Summary</h2>
+
+        {% if prediction == "Healthy" %}
+            <span class="badge healthy">Healthy</span>
+        {% else %}
+            <span class="badge disease">{{ prediction }}</span>
+        {% endif %}
+
+        <p><strong>Prediction Confidence</strong></p>
+        <div class="progress">
+            <div class="progress-bar" style="width: {{ confidence }}%;"></div>
+        </div>
+        <p>{{ confidence }}%</p>
+
+        <h3>Uploaded Image</h3>
+        <img src="/{{ image_path }}" class="preview">
+    </div>
+
+    <!-- ===== Explainable AI Section ===== -->
+    <div class="card">
+        <h2>Model Explainability</h2>
+
+        <p>
+            The chart below shows the probability distribution across
+            all liver cancer classes predicted by the CNN model.
+        </p>
+
+        <img src="/{{ chart }}" class="preview">
+
+        <h3 style="margin-top:20px;">Grad-CAM Heatmap</h3>
+        <p>
+            Highlighted regions indicate image areas that most influenced
+            the model’s prediction.
+        </p>
+
+        <img src="/{{ gradcam }}" class="preview">
+    </div>
+
+</div>
+
+<div class="actions">
+    <a href="/dashboard">Predict Another Image</a>
+    <a href="/logout" class="secondary">Logout</a>
+</div>
+
+{% endblock %}

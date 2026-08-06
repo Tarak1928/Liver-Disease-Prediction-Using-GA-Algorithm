@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>
+        Liver Disease Prediction Using GA and CNN
+    </title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+    /* ===== Header Layout (Improved & Single Line) ===== */
+    header {
+        background: linear-gradient(90deg, #0d47a1, #1565c0);
+        color: white;
+        padding: 8px 30px;           /* reduced height */
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        height: 64px;                /* fixed clean height */
+    }
+
+    /* Logo + title */
+    .logo-area {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        overflow: hidden;
+    }
+
+    .logo {
+        width: 40px;
+        height: 40px;
+        background: white;
+        color: #0d47a1;
+        font-weight: bold;
+        font-size: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    /* ✅ SINGLE LINE TITLE */
+    .title {
+        font-size: 16px;
+        font-weight: 600;
+        white-space: nowrap;         /* single line */
+        overflow: hidden;
+        text-overflow: ellipsis;     /* ... if long */
+        max-width: 700px;
+    }
+
+    /* Navigation */
+    nav {
+        display: flex;
+        align-items: center;
+    }
+
+    nav a {
+        color: white;
+        margin-left: 18px;
+        text-decoration: none;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    nav a:hover {
+        text-decoration: underline;
+    }
+
+    /* Footer */
+    footer {
+        background: #0d47a1;
+        color: white;
+        text-align: center;
+        padding: 12px;
+        font-size: 14px;
+    }
+    </style>
+
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+    <div class="logo-area">
+        <div class="logo">LD</div>
+        <div class="title">
+            Liver Disease Prediction Using GA and CNN
+        </div>
+    </div>
+
+    <nav>
+        <a href="/">Home</a>
+
+        {% if session.get('user') %}
+            {% if session.get('role') == 'admin' %}
+                <a href="/admin">Admin Panel</a>
+            {% else %}
+                <a href="/dashboard">Dashboard</a>
+            {% endif %}
+            <a href="/logout">Logout</a>
+        {% else %}
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        {% endif %}
+    </nav>
+</header>
+
+<!-- ================= PAGE CONTENT ================= -->
+{% block content %}{% endblock %}
+
+<!-- ================= FOOTER ================= -->
+<footer>
+    
+    AI-Based Liver Disease Detection System
+</footer>
+
+</body>
+</html>
