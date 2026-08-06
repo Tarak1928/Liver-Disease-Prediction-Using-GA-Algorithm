@@ -16,7 +16,7 @@ from tensorflow.keras.preprocessing import image
 # ==================================================
 
 app = Flask(__name__)
-app.secret_key = "liver_ai_secret_key"
+app.secret_key = os.environ.get("SECRET_KEY", "liver_ai_secret_key")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "static/uploads")
@@ -31,7 +31,17 @@ IMG_SIZE = 128   # MUST match training size
 # Load Trained CNN Model
 # ==================================================
 
-model = load_model("ga_optimized_cnn_liver_cancer_model.h5")
+MODEL_PATH = os.environ.get("MODEL_PATH", "ga_optimized_cnn_liver_cancer_model.h5")
+MODEL_URL = os.environ.get("MODEL_URL")
+# If a remote model URL is provided (e.g., private S3/Blob URL), download it at startup
+if MODEL_URL and not os.path.exists(MODEL_PATH):
+    try:
+        import urllib.request
+        urllib.request.urlretrieve(MODEL_URL, MODEL_PATH)
+    except Exception as e:
+        print("Warning: could not download model from MODEL_URL:", e)
+
+model = load_model(MODEL_PATH)
 
 # Keras 3 quirk: a Sequential model loaded from .h5 doesn't have its
 # symbolic call graph built until it's been called with a symbolic
@@ -52,13 +62,44 @@ CLASS_NAMES = [
 # MySQL Database Connection
 # ==================================================
 
-db = mysql.connector.connect(
-    host="localhost",
-    user="root",
-    password="190105",
-    database="liver_ai"
-)
-cursor = db.cursor()
+DB_HOST = os.environ.get("DB_HOST")
+DB_USER = os.environ.get("DB_USER")
+DB_PASSWORD = os.environ.get("DB_PASSWORD")
+DB_NAME = os.environ.get("DB_NAME")
+
+db = None
+cursor = None
+if DB_HOST and DB_USER and DB_PASSWORD and DB_NAME:
+    try:
+        db = mysql.connector.connect(
+            host=DB_HOST,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            database=DB_NAME
+        )
+        cursor = db.cursor()
+    except Exception:
+        db = None
+        cursor = None
+
+# Helper DB functions that safely handle absence of a DB (useful on Render until a managed DB is configured)
+def db_fetchone(query, params=None):
+    if cursor is None:
+        return None
+    cursor.execute(query, params or ())
+    return cursor.fetchone()
+
+def db_fetchall(query, params=None):
+    if cursor is None:
+        return []
+    cursor.execute(query, params or ())
+    return cursor.fetchall()
+
+def db_commit_execute(query, params=None):
+    if cursor is None or db is None:
+        return
+    cursor.execute(query, params or ())
+    db.commit()
 
 # ==================================================
 # Utility: Grad-CAM Generator
@@ -151,11 +192,10 @@ def login():
             session["role"] = "admin"
             return redirect("/admin")
 
-        cursor.execute(
+        user = db_fetchone(
             "SELECT username FROM users WHERE username=%s AND password=%s",
             (username, password)
         )
-        user = cursor.fetchone()
 
         if user:
             session["user"] = username
@@ -170,7 +210,7 @@ def login():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        cursor.execute("""
+        db_commit_execute("""
             INSERT INTO users
             (full_name, username, email, phone, gender, age, password)
             VALUES (%s,%s,%s,%s,%s,%s,%s)
@@ -183,7 +223,6 @@ def register():
             request.form["age"],
             request.form["password"]
         ))
-        db.commit()
         return redirect("/login")
 
     return render_template("register.html")
@@ -194,11 +233,10 @@ def dashboard():
     if session.get("role") != "user":
         return redirect("/login")
 
-    cursor.execute(
+    history = db_fetchall(
         "SELECT * FROM predictions WHERE username=%s ORDER BY created_at DESC",
         (session["user"],)
     )
-    history = cursor.fetchall()
     return render_template("dashboard.html", history=history)
 
 # ---------- Prediction ----------
@@ -226,7 +264,7 @@ def predict():
     confidence = float(round(preds[class_index] * 100, 2))
 
     # Save prediction history
-    cursor.execute("""
+    db_commit_execute("""
         INSERT INTO predictions
         (username, image_path, prediction, confidence)
         VALUES (%s,%s,%s,%s)
@@ -236,7 +274,6 @@ def predict():
         prediction,
         confidence
     ))
-    db.commit()
 
     # Confidence chart
     plt.figure(figsize=(6, 4))
@@ -267,8 +304,7 @@ def admin():
     if session.get("role") != "admin":
         return redirect("/login")
 
-    cursor.execute("SELECT * FROM predictions ORDER BY created_at DESC")
-    data = cursor.fetchall()
+    data = db_fetchall("SELECT * FROM predictions ORDER BY created_at DESC")
     return render_template("admin.html", data=data)
 
 # ---------- Logout ----------
